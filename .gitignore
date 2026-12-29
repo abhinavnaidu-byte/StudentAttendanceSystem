@@ -1,2 +1,13 @@
+# Compiled Java files
 out/
-data/attendance.csv
+*.class
+
+# Backup files
+data/attendance_backup.csv
+
+# IDE files
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db

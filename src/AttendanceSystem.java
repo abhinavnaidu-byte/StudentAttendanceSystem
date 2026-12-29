@@ -1,8 +1,8 @@
-import java.util.HashMap;
-import java.util.Scanner;
-import java.util.Map;
-import java.util.ArrayList;
 import java.io.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
 
 /**
  * Core class that manages the attendance system.
@@ -25,6 +25,92 @@ public class AttendanceSystem {
         scanner  = new Scanner(System.in);
         loadFromCSV();
     }
+    // ==================== FRONTEND API METHODS ====================
+
+// Get all registered students
+public synchronized ArrayList<Student> getAllStudents() {
+    return new ArrayList<>(students.values());
+}
+
+// Get a student using their ID
+public synchronized Student getStudent(int id) {
+    return students.get(id);
+}
+
+// Register a new student
+public synchronized boolean registerStudent(int id, String name, String department) {
+
+    if (students.containsKey(id)) {
+        return false;
+    }
+
+    if (name == null || name.trim().isEmpty()
+            || department == null || department.trim().isEmpty()) {
+        throw new IllegalArgumentException("Name and department cannot be empty.");
+    }
+
+    Student student = new Student(id, name.trim(), department.trim());
+
+    students.put(id, student);
+    saveToCSV();
+
+    return true;
+}
+
+// Mark attendance for a student
+public synchronized boolean recordAttendance(int id, String date, boolean present) {
+
+    Student student = students.get(id);
+
+    if (student == null) {
+        return false;
+    }
+
+    if (date == null || !date.matches("\\d{4}-\\d{2}-\\d{2}")) {
+        throw new IllegalArgumentException("Date must be in YYYY-MM-DD format.");
+    }
+
+    boolean added = student.addAttendance(date, present);
+
+    if (added) {
+        saveToCSV();
+    }
+
+    return added;
+}
+// Get attendance summary for a student
+public synchronized Map<String, Object> getStudentSummary(int id) {
+
+    Student student = students.get(id);
+
+    if (student == null) {
+        return null;
+    }
+
+    Map<String, Object> summary = new HashMap<>();
+
+    summary.put("studentId", student.getStudentId());
+    summary.put("name", student.getName());
+    summary.put("department", student.getDepartment());
+    summary.put("totalSessions", student.getTotalSessions());
+    summary.put("presentCount", student.getPresentCount());
+    summary.put("absentCount", student.getAbsentCount());
+    summary.put("attendancePercentage", student.getAttendancePercentage());
+
+    return summary;
+}
+
+// Get attendance history for a student
+public synchronized ArrayList<AttendanceRecord> getStudentAttendance(int id) {
+
+    Student student = students.get(id);
+
+    if (student == null) {
+        return new ArrayList<>();
+    }
+
+    return new ArrayList<>(student.getAttendanceRecords());
+}
 
     // ==================== MENU ====================
 

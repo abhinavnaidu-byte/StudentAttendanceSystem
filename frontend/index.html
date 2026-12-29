@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Attendance System</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2340;--mut:#6b7494;--bd:#e3e7f2;--pri:#4f46e5;--pri2:#eef0ff;--ok:#16a34a;--okb:#dcfce7;--bad:#dc2626;--badb:#fee2e2;--warn:#d97706;--warnb:#fef3c7;--side:#1e1b4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c30;--tx:#e8eaf6;--mut:#98a0c4;--bd:#2a3050;--pri:#818cf8;--pri2:#23284a;--ok:#4ade80;--okb:#12301f;--bad:#f87171;--badb:#3a1818;--warn:#fbbf24;--warnb:#3a2e10;--side:#0a0c1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c30;--tx:#e8eaf6;--mut:#98a0c4;--bd:#2a3050;--pri:#818cf8;--pri2:#23284a;--ok:#4ade80;--okb:#12301f;--bad:#f87171;--badb:#3a1818;--warn:#fbbf24;--warnb:#3a2e10;--side:#0a0c1a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--side);color:#c7cbf0;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;font-weight:700;font-size:16px;padding:4px 8px 18px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#a78bfa);display:grid;place-items:center;font-size:18px}
+nav a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:10px;color:inherit;text-decoration:none;font-weight:500;transition:.2s}
+nav a:hover{background:rgba(255,255,255,.08);transform:translateX(3px)}
+nav a.on{background:var(--pri);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.4)}
+.ic{width:19px;height:19px;flex:none}
+.sf{margin-top:auto;font-size:12px;line-height:1.4;padding:10px;background:rgba(255,255,255,.06);border-radius:10px}
+.sf button{margin-top:8px;width:100%}
+main{padding:28px 32px;max-width:1150px;width:100%}
+h1{margin:0 0 4px;font-size:26px}h3{margin:0 0 14px;font-size:16px}
+.sub{color:var(--mut);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;transition:.2s;animation:in .35s both}
+.card:hover{box-shadow:0 8px 24px rgba(30,27,75,.08);transform:translateY(-2px)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
+.stat{display:flex;gap:14px;align-items:center}
+.sico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--pri2);color:var(--pri)}
+.stat b{font-size:26px;display:block;line-height:1.1}.stat span{color:var(--mut);font-size:13px}
+.note{background:var(--pri2);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,select:focus{outline:2px solid var(--pri);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--pri);color:#fff;font-weight:600;transition:.2s}
+button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button.ghost{background:rgba(255,255,255,.1);color:inherit}
+.seg{display:flex;gap:10px}.seg input{display:none}
+.seg label{flex:1;margin:0;text-align:center;padding:10px;border:2px solid var(--bd);border-radius:10px;cursor:pointer;transition:.2s}
+.seg input:checked+label.p{border-color:var(--ok);background:var(--okb);color:var(--ok)}
+.seg input:checked+label.a{border-color:var(--bad);background:var(--badb);color:var(--bad)}
+.tw{overflow-x:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;min-width:480px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:10px;border-bottom:1px solid var(--bd)}
+td{padding:11px 10px;border-bottom:1px solid var(--bd)}
+tbody tr:hover{background:var(--pri2)}
+.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.b.P{background:var(--okb);color:var(--ok)}.b.A{background:var(--badb);color:var(--bad)}.b.W{background:var(--warnb);color:var(--warn)}
+.bar{height:9px;background:var(--bd);border-radius:9px;overflow:hidden;min-width:110px}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .8s}
+.donut{width:170px;height:170px;display:block;margin:auto}
+.trk{fill:none;stroke:var(--bd);stroke-width:13}.arc{fill:none;stroke:var(--ok);stroke-width:13;stroke-linecap:round;transition:.8s}
+.dt{font-size:17px;font-weight:700;fill:var(--tx)}
+.leg{display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.act{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
+.act small,.empty{color:var(--mut)}.empty{text-align:center;padding:26px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;padding:12px 20px;border-radius:12px;color:#fff;font-weight:600;transition:.3s;pointer-events:none;z-index:9;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.ok{background:#16a34a}#toast.err{background:#dc2626}
+@media(max-width:860px){
+.app{grid-template-columns:1fr}
+aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}
+.brand{padding:0 8px 0 0}nav{display:flex;gap:4px;overflow-x:auto;flex:1}nav a{padding:9px 11px;white-space:nowrap}nav a span{display:none}nav a.on span{display:inline}
+.sf{display:none}main{padding:18px 14px}.g4{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media(max-width:480px){.g4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><div class="logo">🎓</div>Attendance<br>System</div>
+ <nav id="nav"></nav>
+ <div class="sf">Data lives in this browser only (localStorage) and is separate from the Java project’s CSV file.<button class="ghost" id="rst" onclick="resetAll()">Reset all data</button></div>
+</aside>
+<main id="view"></main>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',check:'<path d="M20 6 9 17l-5-5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',chart:'<path d="M18 20V10M12 20V4M6 20v-6"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>'};
+const svg=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const PAGES=[['dashboard','Dashboard','grid'],['students','Students','users'],['mark','Mark Attendance','check'],['records','Records','list'],['analytics','Analytics','chart']];
+let S = {
+    students: [],
+    records: []
+};
+
+// Load student data and attendance history from Java backend
+async function loadFromServer() {
+    try {
+        const response = await fetch('/api/students');
+
+        if (!response.ok) {
+            throw new Error('Unable to load students from Java backend.');
+        }
+
+        const data = await response.json();
+
+        S.students = data.map(student => ({
+            id: Number(student.studentId),
+            name: student.name,
+            dept: student.department
+        }));
+
+        const histories = await Promise.all(
+            S.students.map(async student => {
+                const res = await fetch(
+                    `/api/students/${student.id}/attendance`
+                );
+
+                if (!res.ok) {
+                    throw new Error(
+                        `Unable to load attendance for student ${student.id}.`
+                    );
+                }
+
+                return res.json();
+            })
+        );
+
+        S.records = [];
+
+        histories.forEach((history, index) => {
+            history.forEach(record => {
+                S.records.push({
+                    i: S.students[index].id,
+                    d: record.date,
+                    s: record.status === 'Present' || record.status === 'P'
+                        ? 'P'
+                        : 'A'
+                });
+            });
+        });
+
+        render();
+        toast('Student data loaded from Java backend.', 'ok');
+
+    } catch (error) {
+        console.error(error);
+        toast(error.message, 'err');
+        render();
+    }
+}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const stu=id=>S.students.find(s=>s.id===id)||{id,name:'(removed)',dept:'-'};
+function stat(id){const r=S.records.filter(x=>x.i===id),p=r.filter(x=>x.s==='P').length;return{p,a:r.length-p,t:r.length,pct:r.length?Math.round(p/r.length*1000)/10:0}}
+function toast(m,t){const e=$('#toast');e.textContent=m;e.className='show '+t;clearTimeout(toast.h);toast.h=setTimeout(()=>e.className='',2600)}
+const page=()=>{const h=location.hash.slice(1);return PAGES.some(p=>p[0]===h)?h:'dashboard'};
+const head=(t,s)=>`<h1>${t}</h1><p class="sub">${s}</p>`;
+const opts=(sel)=>S.students.map(s=>`<option value="${s.id}" ${sel==s.id?'selected':''}>${s.id} — ${esc(s.name)}</option>`).join('');
+const badge=s=>`<span class="b ${s}">${s==='P'?'Present':'Absent'}</span>`;
+const col=p=>p>=75?'var(--ok)':p>=60?'var(--warn)':'var(--bad)';
+function card(l,v,i){return `<div class="card stat"><div class="sico">${svg(i)}</div><div><b>${v}</b><span>${l}</span></div></div>`}
+
+const V={
+dashboard(){
+ const t=S.records.length,p=S.records.filter(r=>r.s==='P').length,a=t-p,pct=t?Math.round(p/t*1000)/10:0,sess=new Set(S.records.map(r=>r.d)).size,C=2*Math.PI*42;
+ const rec=S.records.slice(-6).reverse().map(r=>`<div class="act"><div><b>${esc(stu(r.i).name)}</b> <small>· ${r.d}</small></div>${badge(r.s)}</div>`).join('')||'<div class="empty">No attendance activity yet.</div>';
+ return head('Dashboard','Overview of students and attendance.')+
+ `<div class="note">Demo frontend — records are stored in your browser and are <b>not</b> connected to the Java application or its CSV file. ${S.students.length?'':'<button onclick="seed()" style="margin-left:8px">Load sample data</button>'}</div>
+ <div class="g4">${card('Total Students',S.students.length,'users')}${card('Attendance Sessions',sess,'cal')}${card('Present Count',p,'check')}${card('Absent Count',a,'x')}</div>
+ <div class="two"><div class="card"><h3>Overall Attendance</h3><svg viewBox="0 0 100 100" class="donut"><circle cx="50" cy="50" r="42" class="trk"/><circle cx="50" cy="50" r="42" class="arc" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="55" text-anchor="middle" class="dt">${pct}%</text></svg>
+ <div class="leg"><span><i style="background:var(--ok)"></i>Present ${p}</span><span><i style="background:var(--bd)"></i>Absent ${a}</span></div></div>
+ <div class="card"><h3>Recent Activity</h3>${rec}</div></div>`},
+
+students(){
+ return head('Students','Register students and browse the class list.')+
+ `<div class="card"><h3>Add Student</h3><form class="row" onsubmit="return addStu(event)">
+ <div><label>Student ID</label><input id="sid" type="number" min="1" placeholder="e.g. 101" required></div>
+ <div><label>Name</label><input id="snm" placeholder="Full name" required></div>
+ <div><label>Department</label><input id="sdp" list="dl" placeholder="e.g. CSE" required><datalist id="dl"><option>CSE</option><option>ECE</option><option>EEE</option><option>IT</option><option>MECH</option><option>CIVIL</option></datalist></div>
+ <button>Add Student</button></form></div>
+ <div class="card" style="margin-top:16px"><h3>All Students (${S.students.length})</h3><input id="q" placeholder="Search by ID, name or department…" oninput="stuRows()"><div class="tw"><table><thead><tr><th>ID</th><th>Name</th><th>Department</th></tr></thead><tbody id="rows"></tbody></table></div></div>`},
+
+mark(){
+ if(!S.students.length)return head('Mark Attendance','Record Present or Absent for a date.')+'<div class="card empty">Add a student first on the <a href="#students">Students</a> page.</div>';
+ return head('Mark Attendance','Record Present or Absent for a date.')+
+ `<div class="card"><form onsubmit="return mark(event)"><div class="row">
+ <div><label>Student</label><select id="ms">${opts()}</select></div>
+ <div><label>Date</label><input id="md" type="date" value="${today()}" required></div>
+ <div><label>Status</label><div class="seg"><input type="radio" name="st" id="sp" value="P" checked><label class="p" for="sp">Present</label><input type="radio" name="st" id="sa" value="A"><label class="a" for="sa">Absent</label></div></div>
+ </div><p><button>Save Attendance</button></p></form></div>`},
+
+records(){
+ return head('Attendance Records','Full history with filters.')+
+ `<div class="card"><div class="row">
+ <div><label>Student</label><select id="fs" onchange="recRows()"><option value="">All students</option>${opts()}</select></div>
+ <div><label>Status</label><select id="ft" onchange="recRows()"><option value="">All</option><option value="P">Present</option><option value="A">Absent</option></select></div>
+ <div><label>Date</label><input id="fd" type="date" onchange="recRows()"></div>
+ <button onclick="clrF()" style="background:var(--pri2);color:var(--pri)">Clear filters</button></div>
+ <div class="tw"><table><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Department</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></div>`},
+
+analytics(){
+ if(!S.students.length)return head('Analytics','Attendance percentage per student.')+'<div class="card empty">No data to analyse yet.</div>';
+ const L=S.students.map(s=>({s,...stat(s.id)})).sort((a,b)=>b.pct-a.pct),w=L.filter(x=>x.t),
+ avg=w.length?Math.round(w.reduce((n,x)=>n+x.pct,0)/w.length*10)/10:0,low=w.filter(x=>x.pct<75).length;
+ return head('Attendance Analytics','Percentage = Present ÷ Total sessions × 100.')+
+ `<div class="g4">${card('Average Attendance',avg+'%','chart')}${card('Highest',w.length?w[0].pct+'%':'-','check')}${card('Lowest',w.length?w[w.length-1].pct+'%':'-','x')}${card('Below 75%',low,'users')}</div>
+ <div class="card"><h3>Individual Attendance</h3><div class="tw"><table><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>Total</th><th style="width:30%">Attendance</th><th>%</th></tr></thead><tbody>
+ ${L.map(x=>`<tr><td><b>${esc(x.s.name)}</b><br><small style="color:var(--mut)">${x.s.id} · ${esc(x.s.dept)}</small></td><td>${x.p}</td><td>${x.a}</td><td>${x.t}</td><td><div class="bar"><i style="width:${x.pct}%;background:${col(x.pct)}"></i></div></td><td>${x.t?`<span class="b ${x.pct>=75?'P':x.pct>=60?'W':'A'}">${x.pct}%</span>`:'-'}</td></tr>`).join('')}
+ </tbody></table></div></div>`}
+};
+
+function render(){
+ const pg=page();
+ $('#nav').innerHTML=PAGES.map(p=>`<a href="#${p[0]}" class="${p[0]===pg?'on':''}">${svg(p[2])}<span>${p[1]}</span></a>`).join('');
+ $('#view').innerHTML=V[pg]();
+ if(pg==='students')stuRows();if(pg==='records')recRows();
+ $('#rst').textContent='Reset all data';
+}
+function stuRows(){
+ const q=($('#q')?.value||'').toLowerCase().trim(),L=S.students.filter(s=>!q||(s.id+' '+s.name+' '+s.dept).toLowerCase().includes(q)).sort((a,b)=>a.id-b.id);
+ $('#rows').innerHTML=L.map(s=>`<tr><td>${s.id}</td><td><b>${esc(s.name)}</b></td><td><span class="b W" style="background:var(--pri2);color:var(--pri)">${esc(s.dept)}</span></td></tr>`).join('')||'<tr><td colspan="3" class="empty">No students found.</td></tr>';
+}
+function recRows(){
+ const fs=$('#fs').value,ft=$('#ft').value,fd=$('#fd').value;
+ const L=S.records.filter(r=>(!fs||r.i==fs)&&(!ft||r.s===ft)&&(!fd||r.d===fd)).sort((a,b)=>b.d.localeCompare(a.d)||a.i-b.i);
+ $('#rows').innerHTML=L.map(r=>{const s=stu(r.i);return `<tr><td>${r.d}</td><td>${r.i}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.dept)}</td><td>${badge(r.s)}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No records match.</td></tr>';
+}
+function clrF(){['#fs','#ft','#fd'].forEach(x=>$(x).value='');recRows()}
+async function addStu(e) {
+    e.preventDefault();
+
+    const id = Number($('#sid').value);
+    const name = $('#snm').value.trim();
+    const dept = $('#sdp').value.trim();
+
+    if (!id || !name || !dept) {
+        toast('Please fill in all fields correctly.', 'err');
+        return false;
+    }
+
+    try {
+        const response = await fetch('/api/students', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams({
+                id: id,
+                name: name,
+                department: dept
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || 'Unable to register student.');
+        }
+
+        await loadFromServer();
+        toast('Student registered successfully!', 'ok');
+
+    } catch (error) {
+        console.error(error);
+        toast(error.message, 'err');
+    }
+
+    return false;
+}
+async function mark(event) {
+    event.preventDefault();
+
+    const studentId = Number($('#ms').value);
+    const date = $('#md').value;
+    const present = document.querySelector(
+        'input[name="st"]:checked'
+    ).value === 'P';
+
+    if (!studentId || !date) {
+        toast('Please select a student and date.', 'err');
+        return false;
+    }
+
+    try {
+        const response = await fetch('/api/attendance', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams({
+                studentId: studentId,
+                date: date,
+                present: present
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || 'Unable to mark attendance.');
+        }
+
+        await loadFromServer();
+        toast('Attendance saved successfully!', 'ok');
+
+    } catch (error) {
+        console.error(error);
+        toast(error.message, 'err');
+    }
+
+    return false;
+}
+function seed(){
+ S.students=[[101,'Ravi Kumar','CSE'],[102,'Priya Sharma','ECE'],[103,'Arjun Reddy','CSE'],[104,'Sneha Rao','IT'],[105,'Karthik Varma','CSE']].map(a=>({id:a[0],name:a[1],dept:a[2]}));
+ S.records=[];
+ for(let k=8;k>=1;k--){const dt=new Date();dt.setDate(dt.getDate()-k);const d=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  S.students.forEach((s,x)=>S.records.push({i:s.id,d,s:(k*7+x*3)%(x+3)===0?'A':'P'}))}
+ save();toast('Sample data loaded.','ok');render();
+}
+function resetAll(){
+ const b=$('#rst');
+ if(b.dataset.c){S={students:[],records:[]};save();b.dataset.c='';toast('All browser data cleared.','ok');render();return}
+ b.dataset.c=1;b.textContent='Click again to confirm';setTimeout(()=>{b.dataset.c='';b.textContent='Reset all data'},3000);
+}
+addEventListener('hashchange', render);
+loadFromServer();
+</script>
+</body>
+</html>
